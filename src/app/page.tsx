@@ -1,65 +1,60 @@
-import Image from "next/image";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import DashboardClient from "./dashboardClient/page";
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+
+
+const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+
+// Fetches from backend and always returns an array,
+// regardless of whether the API returns [] or { data: [] } or { users: [] } etc.
+async function serverFetch(path, token) {
+  try {
+    const res = await fetch(`${BACKEND_URL}${path}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const json = await res.json().catch(() => []);
+    // If it's already an array, use it directly
+    if (Array.isArray(json)) return json;
+    // If it's wrapped, find the first array value in the object
+    if (json && typeof json === "object") {
+      const arrayValue = Object.values(json).find((v) => Array.isArray(v));
+      if (arrayValue) return arrayValue;
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+export default async function DashboardPage() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("medcore_token")?.value;
+
+  if (!token) {
+    redirect("/login");
+  }
+
+  const [users, departments, appointments, rooms] = await Promise.all([
+    serverFetch("/users", token),
+    serverFetch("/departments", token),
+    serverFetch("/appointments", token),
+    serverFetch("/rooms", token),
+  ]);
+
+  const stats = {
+    totalPatients: users.filter((u) => u.role_name === "Patient").length,
+    totalDoctors: users.filter((u) => u.role_name === "Doctor").length,
+    totalStaff: users.filter((u) => u.role_name === "Staff").length,
+    todaysAppointments: appointments.filter(
+      (a) => a.appointment_date === new Date().toISOString().slice(0, 10)
+    ).length,
+    totalDepartments: departments.length,
+    availableBeds: rooms.filter((r) => r.status === "Available").length,
+  };
+
+  return (  <DashboardClient stats={stats} appointments = {appointments} />);
+  
 }
