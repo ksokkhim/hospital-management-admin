@@ -3,7 +3,6 @@
 import DepartmentGrid from "../../components/departments/DepartmentGrid";
 import DepartmentHeader from "../../components/departments/DepartmentHeader";
 import DepartmentModal from "../../components/departments/DepartmentModal";
-// import Sidebar from "@/src/app/components/Sidebar";
 import { useState } from "react";
 import Sidebar from "../../components/SidebarToggle";
 

@@ -3,9 +3,6 @@
 import { Sidebar } from "lucide-react";
 import RecentActivityTable from "../../components/RecentActivityTable";
 
-
-
-
 export default function StaffPage() {
   return (
     <div className="flex min-h-screen bg-slate-50">

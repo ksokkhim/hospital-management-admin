@@ -1,7 +1,7 @@
 "use client";
 
 import { Search, Bell } from "lucide-react";
-import SidebarToggle from "./SidebarToggle";
+import SidebarToggle from "@/components/SidebarToggle";
 
 export default function TopBar({ title = "Hospital Management", onToggleSidebar }) {
   return (

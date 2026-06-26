@@ -1,10 +1,9 @@
 "use client";
 
+import PatientFilterTabs from "@/components/PatientFilterTabs";
 import PatientGrid from "@/components/PatientGrid";
 import PatientsTopBar from "@/components/PatientsTopBar";
 import { useState } from "react";
-
-
 
 export default function PatientsPage() {
   const [filter, setFilter] = useState("All");

@@ -1,3 +1,4 @@
+// components/ActionButtons.jsx
 "use client";
 
 import { UserPlus, FilePlus2, CalendarPlus } from "lucide-react";
@@ -6,31 +7,11 @@ import { cn } from "@/lib/utils";
 const actions = [
   { label: "Add Patient", icon: UserPlus, variant: "solid" },
   { label: "Add Doctor", icon: FilePlus2, variant: "outline" },
-  { label: "Add Staff", icon: FilePlus2, variant: "outline"},
+  { label: "Add Staff", icon: FilePlus2, variant: "outline" },
   { label: "Create Appointment", icon: CalendarPlus, variant: "outline" },
 ];
 
 export default function ActionButtons({ onAction }) {
-
-   const handleClick = (label) => {
-    switch (label) {
-      case "Add Patient":
-        router.push("/patients/add");
-        break;
-
-      case "Add Doctor":
-        router.push("/doctors/add");
-        break;
-
-      case "Add Staff":
-        router.push("/staff/add");
-        break;
-
-      case "Create Appointment":
-        router.push("/appointments/add");
-        break;
-    }
-  };
   return (
     <div className="mb-6 flex flex-wrap gap-3">
       {actions.map((action) => (

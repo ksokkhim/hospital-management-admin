@@ -4,6 +4,7 @@ import DashboardClient from "./dashboardClient/page";
 
 
 
+
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 // Fetches from backend and always returns an array,

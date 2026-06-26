@@ -3,6 +3,7 @@
 import { Download, Plus, MoreVertical } from "lucide-react";
 import StatusBadge from "./StatusBadge";
 
+
 const appointments = [
   {
     id: 1,
